@@ -1,0 +1,323 @@
+openapi: 3.0.3
+info:
+  title: TodoCamisetas API
+  version: 1.0.0
+  description: API RESTful en Laravel para inventario B2B, clientes, tallas y calculo dinamico de precio final.
+servers:
+  - url: http://localhost:8081/api
+tags:
+  - name: Health
+  - name: Camisetas
+  - name: Clientes
+  - name: Tallas
+  - name: Administracion
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Estado del servicio
+      responses:
+        "200":
+          description: Servicio online
+  /camisetas:
+    get:
+      tags: [Camisetas]
+      summary: Lista camisetas activas con filtros y paginacion
+      parameters:
+        - { name: club, in: query, schema: { type: string } }
+        - { name: pais, in: query, schema: { type: string } }
+        - { name: tipo, in: query, schema: { type: string } }
+        - { name: talla, in: query, schema: { type: string, example: L } }
+        - { name: per_page, in: query, schema: { type: integer, maximum: 50, default: 15 } }
+      responses:
+        "200": { description: Listado paginado }
+    post:
+      tags: [Camisetas]
+      summary: Crea una camiseta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CamisetaRequest"
+      responses:
+        "201": { description: Camiseta creada }
+        "422": { description: Error de validacion }
+  /camisetas/{id}:
+    get:
+      tags: [Camisetas]
+      summary: Obtiene una camiseta y opcionalmente calcula precio final
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - { name: cliente_id, in: query, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Camiseta encontrada }
+        "404": { description: Camiseta o cliente no encontrado }
+    put:
+      tags: [Camisetas]
+      summary: Actualiza una camiseta
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CamisetaRequest"
+      responses:
+        "200": { description: Camiseta actualizada }
+        "404": { description: Camiseta no encontrada }
+        "422": { description: Error de validacion }
+    patch:
+      tags: [Camisetas]
+      summary: Actualiza parcialmente una camiseta
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CamisetaRequest"
+      responses:
+        "200": { description: Camiseta actualizada }
+    delete:
+      tags: [Camisetas]
+      summary: Elimina logicamente una camiseta
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200": { description: Camiseta desactivada }
+  /camisetas/{id}/precio-final:
+    get:
+      tags: [Camisetas]
+      summary: Calcula el precio final de una camiseta para un cliente
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - { name: cliente_id, in: query, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Camiseta con precio_final }
+        "422": { description: cliente_id requerido o invalido }
+  /camisetas/{id}/tallas:
+    get:
+      tags: [Camisetas]
+      summary: Lista tallas asociadas a una camiseta
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200": { description: Tallas asociadas }
+        "404": { description: Camiseta no encontrada }
+    patch:
+      tags: [Camisetas]
+      summary: Sincroniza tallas asociadas a una camiseta
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tallas]
+              properties:
+                tallas:
+                  type: array
+                  items: { type: string, format: uuid }
+      responses:
+        "200": { description: Tallas asociadas actualizadas }
+        "404": { description: Camiseta no encontrada }
+        "422": { description: Error de validacion }
+  /clientes:
+    get:
+      tags: [Clientes]
+      summary: Lista clientes activos
+      parameters:
+        - { name: categoria, in: query, schema: { type: string, enum: [Regular, Preferencial] } }
+      responses:
+        "200": { description: Listado paginado }
+    post:
+      tags: [Clientes]
+      summary: Crea un cliente B2B
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClienteRequest"
+      responses:
+        "201": { description: Cliente creado }
+        "422": { description: Error de validacion, incluido RUT invalido }
+  /clientes/{id}:
+    get:
+      tags: [Clientes]
+      summary: Obtiene cliente con camisetas asociadas
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200": { description: Cliente encontrado }
+        "404": { description: Cliente no encontrado }
+    put:
+      tags: [Clientes]
+      summary: Actualiza cliente
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClienteRequest"
+      responses:
+        "200": { description: Cliente actualizado }
+    patch:
+      tags: [Clientes]
+      summary: Actualiza parcialmente cliente
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClienteRequest"
+      responses:
+        "200": { description: Cliente actualizado }
+    delete:
+      tags: [Clientes]
+      summary: Elimina logicamente cliente si no tiene camisetas asociadas
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200": { description: Cliente desactivado }
+        "409": { description: Cliente con camisetas asociadas }
+  /clientes/{id}/camisetas:
+    get:
+      tags: [Clientes]
+      summary: Lista camisetas por cliente con precio_final calculado
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200": { description: Camisetas del cliente }
+    patch:
+      tags: [Clientes]
+      summary: Sincroniza camisetas asociadas al cliente
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [camisetas]
+              properties:
+                camisetas:
+                  type: array
+                  items: { type: string, format: uuid }
+      responses:
+        "200": { description: Asociaciones actualizadas }
+  /tallas:
+    get:
+      tags: [Tallas]
+      summary: Lista tallas activas
+      responses:
+        "200": { description: Lista de tallas }
+    post:
+      tags: [Tallas]
+      summary: Crea una talla
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TallaRequest"
+      responses:
+        "201": { description: Talla creada }
+  /tallas/{id}:
+    get:
+      tags: [Tallas]
+      summary: Obtiene talla
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200": { description: Talla encontrada }
+    put:
+      tags: [Tallas]
+      summary: Actualiza talla
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TallaRequest"
+      responses:
+        "200": { description: Talla actualizada }
+    patch:
+      tags: [Tallas]
+      summary: Actualiza parcialmente talla
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TallaRequest"
+      responses:
+        "200": { description: Talla actualizada }
+    delete:
+      tags: [Tallas]
+      summary: Elimina logicamente talla si no esta asociada
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200": { description: Talla desactivada }
+        "409": { description: Talla asociada a camisetas }
+  /admin/estadisticas:
+    get:
+      tags: [Administracion]
+      summary: Resumen operativo de inventario y clientes
+      responses:
+        "200": { description: Estadisticas generales }
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  schemas:
+    CamisetaRequest:
+      type: object
+      required: [titulo, club, pais, tipo, color, precio, stock, codigo_producto]
+      properties:
+        titulo: { type: string, example: "Camiseta Local 2025 - Seleccion Chilena" }
+        club: { type: string, example: "Seleccion Chilena" }
+        pais: { type: string, example: "Chile" }
+        tipo: { type: string, example: "Local" }
+        color: { type: string, example: "Rojo y Azul" }
+        precio: { type: integer, example: 45000 }
+        precio_oferta: { type: integer, nullable: true, example: 39990 }
+        stock: { type: integer, example: 35 }
+        detalles: { type: string, nullable: true, example: "Edicion aniversario 2025" }
+        codigo_producto: { type: string, example: "SCL2025L" }
+        tallas:
+          type: array
+          items: { type: string, format: uuid }
+    ClienteRequest:
+      type: object
+      required: [nombre_comercial, rut_comercial, direccion, categoria, contacto_nombre, contacto_email]
+      properties:
+        nombre_comercial: { type: string, example: "90minutos" }
+        rut_comercial: { type: string, example: "76086428-5" }
+        direccion: { type: string, example: "Providencia, Santiago" }
+        categoria: { type: string, enum: [Regular, Preferencial], example: "Preferencial" }
+        contacto_nombre: { type: string, example: "Carolina Rojas" }
+        contacto_email: { type: string, format: email, example: "compras@90minutos.cl" }
+        contacto_telefono: { type: string, nullable: true, example: "+56911112222" }
+        porcentaje_oferta: { type: number, example: 15 }
+    TallaRequest:
+      type: object
+      required: [nombre]
+      properties:
+        nombre: { type: string, example: "L" }
+        descripcion: { type: string, nullable: true, example: "Talla large" }

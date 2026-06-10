@@ -1,0 +1,186 @@
+{
+  "info": {
+    "name": "TodoCamisetas API",
+    "description": "Coleccion Postman para probar CRUD de camisetas, clientes, tallas y precio final.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8081/api" },
+    { "key": "camiseta_id", "value": "" },
+    { "key": "cliente_id", "value": "" },
+    { "key": "talla_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Estado del servicio",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/health"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Tallas",
+      "item": [
+        {
+          "name": "Listar tallas",
+          "request": { "method": "GET", "url": "{{base_url}}/tallas" },
+          "response": []
+        },
+        {
+          "name": "Crear talla",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"XXL\",\n  \"descripcion\": \"Talla extra grande\"\n}"
+            },
+            "url": "{{base_url}}/tallas"
+          },
+          "response": []
+        },
+        {
+          "name": "Ver talla",
+          "request": { "method": "GET", "url": "{{base_url}}/tallas/{{talla_id}}" },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Clientes",
+      "item": [
+        {
+          "name": "Listar clientes",
+          "request": { "method": "GET", "url": "{{base_url}}/clientes" },
+          "response": []
+        },
+        {
+          "name": "Crear cliente preferencial",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_comercial\": \"90minutos Norte\",\n  \"rut_comercial\": \"77234567-4\",\n  \"direccion\": \"Providencia, Santiago\",\n  \"categoria\": \"Preferencial\",\n  \"contacto_nombre\": \"Carolina Rojas\",\n  \"contacto_email\": \"compras.norte@90minutos.cl\",\n  \"contacto_telefono\": \"+56911112222\",\n  \"porcentaje_oferta\": 15\n}"
+            },
+            "url": "{{base_url}}/clientes"
+          },
+          "response": []
+        },
+        {
+          "name": "Ver cliente",
+          "request": { "method": "GET", "url": "{{base_url}}/clientes/{{cliente_id}}" },
+          "response": []
+        },
+        {
+          "name": "Listar camisetas por cliente",
+          "request": { "method": "GET", "url": "{{base_url}}/clientes/{{cliente_id}}/camisetas" },
+          "response": []
+        },
+        {
+          "name": "Asociar camisetas a cliente",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"camisetas\": [\"{{camiseta_id}}\"]\n}"
+            },
+            "url": "{{base_url}}/clientes/{{cliente_id}}/camisetas"
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar cliente",
+          "request": { "method": "DELETE", "url": "{{base_url}}/clientes/{{cliente_id}}" },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Camisetas",
+      "item": [
+        {
+          "name": "Listar camisetas",
+          "request": { "method": "GET", "url": "{{base_url}}/camisetas" },
+          "response": []
+        },
+        {
+          "name": "Crear camiseta",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Camiseta Local 2026 - Colo Colo\",\n  \"club\": \"Colo Colo\",\n  \"pais\": \"Chile\",\n  \"tipo\": \"Local\",\n  \"color\": \"Blanco y Negro\",\n  \"precio\": 48000,\n  \"precio_oferta\": 42000,\n  \"stock\": 25,\n  \"detalles\": \"Modelo temporada 2026\",\n  \"codigo_producto\": \"CC2026L\",\n  \"tallas\": [\"{{talla_id}}\"]\n}"
+            },
+            "url": "{{base_url}}/camisetas"
+          },
+          "response": []
+        },
+        {
+          "name": "Ver camiseta con cliente_id",
+          "request": { "method": "GET", "url": "{{base_url}}/camisetas/{{camiseta_id}}?cliente_id={{cliente_id}}" },
+          "response": []
+        },
+        {
+          "name": "Precio final por cliente",
+          "request": { "method": "GET", "url": "{{base_url}}/camisetas/{{camiseta_id}}/precio-final?cliente_id={{cliente_id}}" },
+          "response": []
+        },
+        {
+          "name": "Listar tallas de camiseta",
+          "request": { "method": "GET", "url": "{{base_url}}/camisetas/{{camiseta_id}}/tallas" },
+          "response": []
+        },
+        {
+          "name": "Asociar tallas a camiseta",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tallas\": [\"{{talla_id}}\"]\n}"
+            },
+            "url": "{{base_url}}/camisetas/{{camiseta_id}}/tallas"
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar stock camiseta",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stock\": 40\n}"
+            },
+            "url": "{{base_url}}/camisetas/{{camiseta_id}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar camiseta",
+          "request": { "method": "DELETE", "url": "{{base_url}}/camisetas/{{camiseta_id}}" },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Administracion",
+      "item": [
+        {
+          "name": "Estadisticas",
+          "request": { "method": "GET", "url": "{{base_url}}/admin/estadisticas" },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
